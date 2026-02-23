@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PSA Official | License: WB-10-0196452</title>
+    
+    <meta name="theme-color" content="#002d72">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3534/3534033.png">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3534/3534033.png">
+    
+    <link rel="manifest" href='data:application/json,{"name":"PSA Official App","short_name":"PSA","start_url":"/index.html","display":"standalone","background_color":"#002d72","theme_color":"#002d72","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3534/3534033.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --psa-blue: #002d72; --psa-gold: #ffcc00; }
+        body { background: #f8fafc; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .glass-header { background: rgba(0, 45, 114, 0.98); backdrop-filter: blur(10px); }
+        .service-card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #e5e7eb; }
+        .service-card:hover { transform: translateY(-5px); border-color: var(--psa-gold); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        
+        /* App Install Popup Animation */
+        #pwa-modal { animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* Chat bubbles */
+        .msg-user { background: var(--psa-blue); color: white; border-radius: 15px 15px 0 15px; }
+        .msg-admin { background: #e2e8f0; color: #1e293b; border-radius: 15px 15px 15px 0; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <div id="pwa-modal" class="fixed bottom-0 left-0 right-0 p-6 z-[10000] hidden">
+        <div class="bg-white rounded-[35px] p-6 shadow-[0_-10px_40px_rgba(0,0,0,0.2)] border-t-4 border-yellow-400">
+            <div class="flex items-center gap-4">
+                <img src="https://cdn-icons-png.flaticon.com/512/3534/3534033.png" class="w-14 h-14 rounded-2xl shadow-lg">
+                <div class="flex-1">
+                    <h4 class="font-black text-blue-900 text-base">PSA App ইন্সটল করুন</h4>
+                    <p class="text-[10px] text-gray-500 font-bold tracking-widest uppercase">WB-10-0196452</p>
+                </div>
+                <button id="install-btn" class="bg-blue-900 text-white px-6 py-2.5 rounded-full text-xs font-black shadow-lg">INSTALL</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="glass-header text-white p-4 sticky top-0 z-[5000] flex justify-between items-center shadow-xl">
+        <div class="flex items-center gap-3">
+            <img src="https://cdn-icons-png.flaticon.com/512/3534/3534033.png" class="w-10 h-10 bg-white p-1 rounded-xl">
+            <div>
+                <h1 class="text-xs font-black uppercase leading-none">Public Services Agency</h1>
+                <p class="text-[8px] text-yellow-400 font-bold mt-1 tracking-widest">LIC: WB-10-0196452</p>
+            </div>
+        </div>
+        <button onclick="accessAdmin()" class="bg-white/10 w-10 h-10 rounded-full flex items-center justify-center"><i class="fas fa-lock text-sm"></i></button>
+    </header>
+
+    <div class="m-4 bg-blue-900 p-8 rounded-[40px] text-white shadow-2xl relative overflow-hidden">
+        <div class="relative z-10">
+            <h2 class="text-xl font-black italic">আপনার বিশ্বস্ত <span class="text-yellow-400">সেবা পার্টনার</span></h2>
+            <p class="text-[10px] mt-2 font-bold text-blue-200">ESTD. 2000 - TRUSTED ACROSS INDIA</p>
+        </div>
+        <i class="fas fa-handshake absolute -right-4 -bottom-4 text-9xl text-white/5 rotate-12"></i>
+    </div>
+
+    <div class="px-4 grid grid-cols-2 gap-4 mb-6">
+        <button onclick="openForm('Job Application')" class="bg-white p-5 rounded-[30px] shadow-lg border-b-4 border-blue-900 flex flex-col items-center gap-2 active:scale-95 transition">
+            <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center text-blue-900"><i class="fas fa-user-tie text-xl"></i></div>
+            <span class="text-[10px] font-black uppercase">চাকরির আবেদন</span>
+        </button>
+        <button onclick="openForm('Selling Listing')" class="bg-white p-5 rounded-[30px] shadow-lg border-b-4 border-orange-500 flex flex-col items-center gap-2 active:scale-95 transition">
+            <div class="bg-orange-100 w-12 h-12 rounded-full flex items-center justify-center text-orange-600"><i class="fas fa-store text-xl"></i></div>
+            <span class="text-[10px] font-black uppercase">পণ্য বিক্রি করুন</span>
+        </button>
+    </div>
+
+    <main class="px-4 grid grid-cols-2 md:grid-cols-4 gap-4" id="cat-grid"></main>
+
+    <button onclick="toggleChat()" class="fixed bottom-6 right-6 bg-blue-900 text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-2xl z-[8000] border-4 border-white animate-pulse">
+        <i class="fas fa-headset"></i>
+    </button>
+
+    <div id="chat-win" class="fixed bottom-24 right-6 w-80 h-[480px] bg-white rounded-[35px] shadow-2xl flex flex-col border-2 border-blue-900 hidden z-[9000] overflow-hidden">
+        <div class="bg-blue-900 p-5 text-white flex justify-between items-center">
+            <div class="flex items-center gap-2 text-xs font-black italic">
+                <div class="w-2 h-2 bg-green-400 rounded-full"></div> PSA HELP CENTER
+            </div>
+            <button onclick="toggleChat()"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-msgs" class="flex-1 p-5 overflow-y-auto space-y-3 bg-gray-50 flex flex-col"></div>
+        <div class="p-4 bg-white border-t flex items-center gap-2">
+            <label class="text-blue-900 cursor-pointer"><i class="fas fa-camera text-xl"></i><input type="file" id="chat-img" class="hidden" accept="image/*" onchange="sendChatImg(this)"></label>
+            <input type="text" id="chat-input" class="flex-1 bg-gray-100 rounded-full px-4 py-2 text-xs outline-none" placeholder="সমস্যাটি লিখুন...">
+            <button onclick="sendChatTxt('user')" class="text-blue-900"><i class="fas fa-paper-plane text-2xl"></i></button>
+        </div>
+    </div>
+
+    <div id="form-modal" class="fixed inset-0 bg-black/80 z-[11000] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[40px] p-8 shadow-2xl relative">
+            <h3 id="form-title" class="text-xl font-black text-blue-900 uppercase italic"></h3>
+            <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase mb-6 underline decoration-yellow-400">Licensed: WB-10-0196452</p>
+            
+            <div class="space-y-4">
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-black text-gray-400 ml-2 uppercase italic">Full Name</label>
+                    <input type="text" id="u-name" class="w-full bg-gray-50 p-4 rounded-2xl border outline-none focus:border-blue-900">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-black text-gray-400 ml-2 uppercase italic">Mobile Number</label>
+                    <input type="tel" id="u-phone" class="w-full bg-gray-50 p-4 rounded-2xl border outline-none focus:border-blue-900">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-black text-gray-400 ml-2 uppercase italic">Your Address</label>
+                    <input type="text" id="u-loc" class="w-full bg-gray-50 p-4 rounded-2xl border outline-none focus:border-blue-900">
+                </div>
+                <div class="bg-blue-50 p-4 rounded-2xl border-2 border-dashed border-blue-200 text-center">
+                    <label class="cursor-pointer block">
+                        <i class="fas fa-cloud-upload-alt text-2xl text-blue-900 mb-1"></i>
+                        <p class="text-[9px] font-black text-gray-500 uppercase">ফটো বা সিভি যোগ করুন (ঐচ্ছিক)</p>
+                        <input type="file" id="u-file" class="hidden" onchange="handleFile(this)">
+                    </label>
+                </div>
+                <button onclick="submitRequest()" class="w-full bg-blue-900 text-white py-4 rounded-3xl font-black text-base shadow-xl active:scale-95 transition">SUBMIT NOW</button>
+                <button onclick="closeForm()" class="w-full text-xs text-gray-400 font-bold uppercase tracking-widest mt-2">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="fixed inset-0 bg-white z-[12000] hidden flex flex-col">
+        <div class="bg-blue-900 p-6 text-white flex justify-between items-center">
+            <h2 class="font-black italic uppercase">PSA Master Dashboard</h2>
+            <button onclick="location.reload()" class="bg-red-500 px-4 py-1 rounded-lg text-xs font-bold">EXIT</button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-4" id="admin-leads"></div>
+        <div class="p-4 bg-gray-100 border-t">
+            <p class="text-[10px] font-black text-blue-900 mb-2 uppercase">Chat Reply Hub</p>
+            <div class="flex gap-2">
+                <input type="text" id="admin-reply-box" class="flex-1 p-3 rounded-xl border text-xs outline-none" placeholder="রিপ্লাই লিখুন...">
+                <button onclick="sendChatTxt('admin')" class="bg-blue-900 text-white px-6 rounded-xl font-bold text-xs uppercase">Reply</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyATxne5IejhbvXQ4nRAI_ggfR1LzSrx1Fo",
+            authDomain: "sasta-bazaar-5a1f6.firebaseapp.com",
+            databaseURL: "https://sasta-bazaar-5a1f6-default-rtdb.firebaseio.com",
+            projectId: "sasta-bazaar-5a1f6",
+            storageBucket: "sasta-bazaar-5a1f6.firebasestorage.app",
+            messagingSenderId: "109171472455",
+            appId: "1:109171472455:web:e1a20952f4bcb56e0a5962"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const cats = [
+            {n:"রুম রেন্ট", i:"https://cdn-icons-png.flaticon.com/512/619/619153.png"},
+            {n:"প্রপার্টি সেল", i:"https://cdn-icons-png.flaticon.com/512/2290/2290503.png"},
+            {n:"ড্রাইভার ভাড়া", i:"https://cdn-icons-png.flaticon.com/512/2554/2554903.png"},
+            {n:"নার্স/আয়া", i:"https://cdn-icons-png.flaticon.com/512/2966/2966334.png"},
+            {n:"বাড়ির লোক", i:"https://cdn-icons-png.flaticon.com/512/10006/10006192.png"},
+            {n:"ইলেকট্রিশিয়ান", i:"https://cdn-icons-png.flaticon.com/512/1904/1904558.png"},
+            {n:"প্লাম্বার", i:"https://cdn-icons-png.flaticon.com/512/2855/2855278.png"},
+            {n:"রাজমিস্ত্রি", i:"https://cdn-icons-png.flaticon.com/512/2972/2972179.png"},
+            {n:"মেকানিক", i:"https://cdn-icons-png.flaticon.com/512/1995/1995470.png"},
+            {n:"সার্ভিসিং", i:"https://cdn-icons-png.flaticon.com/512/2311/2311545.png"},
+            {n:"বাইক বুকিং", i:"https://cdn-icons-png.flaticon.com/512/2830/2830305.png"},
+            {n:"গাড়ি বুকিং", i:"https://cdn-icons-png.flaticon.com/512/744/744465.png"},
+            {n:"ডকুমেন্টস", i:"https://cdn-icons-png.flaticon.com/512/2991/2991108.png"},
+            {n:"দেশি খাবার", i:"https://cdn-icons-png.flaticon.com/512/3254/3254593.png"},
+            {n:"চাইনিজ খাবার", i:"https://cdn-icons-png.flaticon.com/512/2276/2276931.png"},
+            {n:"শাক-সবজি", i:"https://cdn-icons-png.flaticon.com/512/2329/2329865.png"},
+            {n:"প্রাইভেট সার্ভিস", i:"https://cdn-icons-png.flaticon.com/512/1067/1067561.png"}
+        ];
+
+        let selectedFile = "";
+
+        window.onload = () => {
+            const grid = document.getElementById('cat-grid');
+            grid.innerHTML = cats.map(c => `
+                <div class="service-card bg-white p-6 rounded-[30px] text-center cursor-pointer" onclick="openForm('${c.n}')">
+                    <img src="${c.i}" class="w-12 h-12 mx-auto mb-3">
+                    <p class="text-[10px] font-black text-blue-900 uppercase italic">${c.n}</p>
+                </div>
+            `).join('');
+            syncChats();
+        };
+
+        // PWA Installation Trigger
+        let dp;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault(); dp = e;
+            document.getElementById('pwa-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('install-btn').onclick = async () => {
+            if(dp) { dp.prompt(); document.getElementById('pwa-modal').classList.add('hidden'); }
+        };
+
+        // Form Logic
+        function openForm(title) {
+            document.getElementById('form-title').innerText = title;
+            document.getElementById('form-modal').classList.remove('hidden');
+            document.getElementById('form-modal').style.display = 'flex';
+        }
+        function closeForm() { document.getElementById('form-modal').style.display = 'none'; selectedFile = ""; }
+
+        function handleFile(input) {
+            const r = new FileReader();
+            r.onload = e => selectedFile = e.target.result;
+            r.readAsDataURL(input.files[0]);
+        }
+
+        async function submitRequest() {
+            const name = document.getElementById('u-name').value;
+            const phone = document.getElementById('u-phone').value;
+            if(!name || !phone) return alert("নাম এবং মোবাইল নম্বর দিন!");
+            
+            await db.ref('psa_leads').push({
+                type: document.getElementById('form-title').innerText,
+                name, phone, location: document.getElementById('u-loc').value,
+                file: selectedFile, time: Date.now()
+            });
+            alert("আপনার আবেদনটি সফলভাবে জমা হয়েছে!");
+            closeForm();
+        }
+
+        // Live Chat Logic
+        function toggleChat() { document.getElementById('chat-win').classList.toggle('hidden'); }
+        
+        function sendChatTxt(sender) {
+            const id = sender === 'user' ? 'chat-input' : 'admin-reply-box';
+            const val = document.getElementById(id).value;
+            if(!val.trim()) return;
+            db.ref('psa_chats').push({ msg: val, sender, type: 'text', time: Date.now() });
+            document.getElementById(id).value = "";
+        }
+
+        function sendChatImg(input) {
+            const r = new FileReader();
+            r.onload = e => db.ref('psa_chats').push({ msg: e.target.result, sender: 'user', type: 'img', time: Date.now() });
+            r.readAsDataURL(input.files[0]);
+        }
+
+        function syncChats() {
+            db.ref('psa_chats').limitToLast(15).on('value', snap => {
+                const box = document.getElementById('chat-msgs');
+                box.innerHTML = "";
+                snap.forEach(c => {
+                    const d = c.val();
+                    const align = d.sender === 'user' ? 'msg-user self-end' : 'msg-admin self-start';
+                    const content = d.type === 'img' ? `<img src="${d.msg}" class="w-32 rounded-lg">` : `<span>${d.msg}</span>`;
+                    box.innerHTML += `<div class="${align} p-3 max-w-[80%] text-[11px] font-bold shadow-sm">${content}</div>`;
+                });
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        // Admin Access
+        function accessAdmin() {
+            if(prompt("Master Key:") === "787648255") {
+                document.getElementById('admin-panel').classList.remove('hidden');
+                loadLeads();
+            }
+        }
+
+        function loadLeads() {
+            db.ref('psa_leads').on('value', snap => {
+                const box = document.getElementById('admin-leads');
+                box.innerHTML = `<h3 class="text-blue-900 font-black border-b-2 border-yellow-400 pb-2">Client Submissions</h3>`;
+                snap.forEach(c => {
+                    const d = c.val();
+                    box.innerHTML += `
+                        <div class="bg-gray-50 p-5 rounded-[25px] border shadow-sm relative">
+                            <span class="bg-blue-900 text-white text-[8px] px-2 py-1 rounded-full absolute -top-2 right-4 font-black">${d.type}</span>
+                            <p class="text-sm font-black text-slate-800">${d.name}</p>
+                            <p class="text-xs text-blue-700 font-bold">${d.phone}</p>
+                            <p class="text-[10px] text-gray-400 italic mt-1">Loc: ${d.location || 'Not Specified'}</p>
+                            ${d.file ? `<img src="${d.file}" class="w-full h-32 object-cover rounded-xl mt-3 border cursor-pointer" onclick="window.open(this.src)">` : ''}
+                            <button onclick="db.ref('psa_leads/${c.key}').remove()" class="text-red-500 text-[10px] font-black uppercase mt-4 block">Delete Lead</button>
+                        </div>`;
+                });
+            });
+        }
+    </script>
+    
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZSA9PiBlLnJlc3BvbmRXaXRoKGZldGNoKGUucmVxdWVzdCkpKTs=');
+        }
+    </script>
+</body>
+</html>
